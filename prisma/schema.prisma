@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  savedProblems SavedProblem[]
+  attempts      Attempt[]
+}
+
+model SavedProblem {
+  id        String   @id @default(cuid())
+  userId    String
+  moduleType String  // "INCLINE" | "ATWOOD"
+  params    Json
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attempts  Attempt[]
+}
+
+model Attempt {
+  id        String   @id @default(cuid())
+  userId    String
+  problemId String
+  isCorrect Boolean
+  notes     String?
+  createdAt DateTime @default(now())
+
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem   SavedProblem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+}
